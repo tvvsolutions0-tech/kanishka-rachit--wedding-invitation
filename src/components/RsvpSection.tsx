@@ -1,13 +1,8 @@
-import {useEffect, useState} from 'react';
+
+import {useState} from 'react';
 import {motion} from 'motion/react';
 import {Check, Copy, MessageCircle, Send} from 'lucide-react';
 import {OrnamentalDivider} from './OrnamentalDivider';
-
-interface RsvpConfig {
-  backendMode: string;
-  whatsappNumberConfigured: boolean;
-  whatsappNumber: string | null;
-}
 
 interface SubmittedWishes {
   id: string;
@@ -17,90 +12,66 @@ interface SubmittedWishes {
 
 export function RsvpSection() {
   const [message, setMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [submittedRecord, setSubmittedRecord] = useState<SubmittedWishes | null>(null);
+  const [submittedRecord, setSubmittedRecord] =
+    useState<SubmittedWishes | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const [config, setConfig] = useState<RsvpConfig>(() => {
-    const clientNumber = (import.meta.env.VITE_FAMILY_WHATSAPP_NUMBER as string | undefined)?.replace(
-      /\D/g,
-      '',
-    );
-    return {
-      backendMode: 'local-server',
-      whatsappNumberConfigured: Boolean(clientNumber && clientNumber.length >= 8),
-      whatsappNumber: clientNumber && clientNumber.length >= 8 ? clientNumber : null,
-    };
-  });
-
-  useEffect(() => {
-    fetch('/api/rsvp/config')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: RsvpConfig | null) => {
-        if (data) {
-          setConfig((prev) => ({
-            backendMode: data.backendMode || prev.backendMode,
-            whatsappNumberConfigured:
-              data.whatsappNumberConfigured || prev.whatsappNumberConfigured,
-            whatsappNumber: data.whatsappNumber || prev.whatsappNumber,
-          }));
-        }
-      })
-      .catch(() => {
-        // Ignore if running in static preview without backend
-      });
-  }, []);
-
-  const endpoint =
-    (import.meta.env.VITE_RSVP_ENDPOINT as string | undefined)?.trim() || '/api/rsvp';
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-
-    const trimmedMessage = message.trim();
-    if (trimmedMessage.length < 2) {
-      setErrorMessage('Please write your wishes & blessings for Kanishka & Rachit.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          message: trimmedMessage,
-        }),
-      });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.success) {
-        throw new Error(payload.error || 'Unable to send your wishes right now.');
-      }
-
-      setSubmittedRecord({
-        id: payload.record.id,
-        message: trimmedMessage,
-        submittedAt: payload.record.submittedAt,
-      });
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Unable to send your wishes. Please try again.',
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  // Family WhatsApp number from Vercel environment variable
+  const whatsappNumber = (
+    import.meta.env.VITE_FAMILY_WHATSAPP_NUMBER as string | undefined
+  )?.replace(/\D/g, '');
 
   const buildShareText = (rec: SubmittedWishes) =>
     `Namaste! Warm Wishes & Blessings for Kanishka & Rachit's Wedding (11 December 2026):\n\n${rec.message}`;
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    const trimmedMessage = message.trim();
+
+    if (trimmedMessage.length < 2) {
+      setErrorMessage(
+        'Please write your wishes & blessings for Kanishka & Rachit.',
+      );
+      return;
+    }
+
+    if (!whatsappNumber || whatsappNumber.length < 8) {
+      setErrorMessage(
+        'WhatsApp number is not configured. Please try again later.',
+      );
+      return;
+    }
+
+    const record: SubmittedWishes = {
+      id: Date.now().toString(),
+      message: trimmedMessage,
+      submittedAt: new Date().toISOString(),
+    };
+
+    const whatsappMessage = buildShareText(record);
+
+    const whatsappUrl =
+      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+        whatsappMessage,
+      )}`;
+
+    // Open WhatsApp directly without calling any backend API
+    window.open(whatsappUrl, '_blank');
+
+    setSubmittedRecord(record);
+  };
+
   const handleCopyWishes = async () => {
     if (!submittedRecord) return;
+
     try {
-      await navigator.clipboard.writeText(buildShareText(submittedRecord));
+      await navigator.clipboard.writeText(
+        buildShareText(submittedRecord),
+      );
+
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -124,11 +95,14 @@ export function RsvpSection() {
           <p className="font-sans-clean text-xs uppercase tracking-[0.28em] text-[#EBD08A]/85">
             Kindly Respond
           </p>
+
           <h2 className="font-serif-royal text-3xl sm:text-5xl font-semibold text-gold-foil mt-2">
             Will You Join Us in Celebrating?
           </h2>
+
           <p className="font-sans-clean text-sm text-[#FAF4EA]/75 mt-2">
-            Your presence and blessings mean the world to the Vaid &amp; Koolwal families.
+            Your presence and blessings mean the world to the Vaid &amp;
+            Koolwal families.
           </p>
         </motion.div>
 
@@ -149,15 +123,16 @@ export function RsvpSection() {
                 <h3 className="font-serif-royal text-3xl font-bold text-[#F6E3AC]">
                   Thank You for Your Blessings
                 </h3>
+
                 <p className="font-sans-clean text-sm text-[#FAF4EA]/85 mt-2 max-w-md mx-auto italic">
                   &ldquo;{submittedRecord.message}&rdquo;
                 </p>
               </div>
 
               <div className="pt-3 border-t border-[#C89B3C]/25 flex flex-col items-center gap-3">
-                {config.whatsappNumberConfigured && config.whatsappNumber ? (
+                {whatsappNumber ? (
                   <a
-                    href={`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
                       buildShareText(submittedRecord),
                     )}`}
                     target="_blank"
@@ -169,8 +144,7 @@ export function RsvpSection() {
                   </a>
                 ) : (
                   <p className="text-xs text-[#D9A79C] max-w-md leading-relaxed">
-                    WhatsApp direct-send activates once the family&apos;s WhatsApp number is supplied in
-                    the configuration.
+                    WhatsApp number is not configured.
                   </p>
                 )}
 
@@ -180,7 +154,12 @@ export function RsvpSection() {
                     onClick={handleCopyWishes}
                     className="min-h-[44px] px-4 py-2 rounded-full border border-[#C89B3C]/45 text-[#EBD08A] hover:bg-[#3B0B17] text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+
                     {copied ? 'Copied Wishes' : 'Copy Wishes Message'}
                   </button>
 
@@ -189,6 +168,8 @@ export function RsvpSection() {
                     onClick={() => {
                       setSubmittedRecord(null);
                       setMessage('');
+                      setErrorMessage(null);
+                      setCopied(false);
                     }}
                     className="min-h-[44px] px-4 py-2 rounded-full text-xs text-[#FAF4EA]/75 hover:text-[#EBD08A] underline underline-offset-4 cursor-pointer"
                   >
@@ -198,7 +179,11 @@ export function RsvpSection() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-6"
+              noValidate
+            >
               <div>
                 <label
                   htmlFor="rsvp-message"
@@ -206,6 +191,7 @@ export function RsvpSection() {
                 >
                   Wishes &amp; Blessings
                 </label>
+
                 <textarea
                   id="rsvp-message"
                   required
@@ -229,11 +215,11 @@ export function RsvpSection() {
 
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full min-h-[52px] px-6 py-3.5 rounded-full btn-gold-shimmer text-[#2D0912] text-sm font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(200,155,60,0.3)] disabled:opacity-60 cursor-pointer"
+                className="w-full min-h-[52px] px-6 py-3.5 rounded-full btn-gold-shimmer text-[#2D0912] text-sm font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2.5 shadow-[0_12px_30px_rgba(200,155,60,0.3)] cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>{isSubmitting ? 'Sending Wishes…' : 'Send Wishes & Blessings'}</span>
+
+                <span>Send Wishes &amp; Blessings</span>
               </button>
             </form>
           )}
