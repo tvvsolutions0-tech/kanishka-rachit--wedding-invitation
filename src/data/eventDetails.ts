@@ -19,7 +19,7 @@ export const EVENT_DETAILS = {
     'Two hearts, one beautiful journey, and 25 wonderful years of togetherness. Join us as we celebrate a lifetime of love, cherished memories and everlasting companionship.',
   dateLabel: '26 DECEMBER 2026',
   dayOfWeek: 'Saturday',
-  dinnerTime: '6:00 PM ONWARDS',
+  dinnerTime: '5:00 PM ONWARDS',
   venueName: 'County Ville',
   venueAddressLine1: 'Bagru Ajmer Road, Jaipur',
   venueAddressLine2: 'Rajasthan',
