@@ -65,7 +65,7 @@ export function downloadCalendarInvite(): void {
     'DTSTART:20261226T123000Z',
     'DTEND:20261226T173000Z',
     'SUMMARY:25th Wedding Anniversary — Shyam & Anita Dangayach',
-    'DESCRIPTION:Celebrating 25 Beautiful Years of Togetherness (Silver Jubilee Celebration). Dinner 6:00 PM onwards. With love, Dangayach Family.',
+    'DESCRIPTION:Celebrating 25 Beautiful Years of Togetherness (Silver Jubilee Celebration). Dinner 5:00 PM onwards. With love, Dangayach Family.',
     'LOCATION:County Ville, Bagru Ajmer Road, Jaipur, Rajasthan',
     'STATUS:CONFIRMED',
     'END:VEVENT',
