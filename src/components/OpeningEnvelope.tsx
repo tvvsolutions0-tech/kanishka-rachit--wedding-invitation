@@ -306,7 +306,7 @@ export function OpeningEnvelope({
                     letterSpacing: '0.26em',
                   }}
                 >
-                  DANGAYACH FAMILY · JAIPUR
+                  DANGAYACH FAMILY · CHOMU
                 </text>
               </svg>
             </div>
