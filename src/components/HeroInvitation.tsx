@@ -167,7 +167,7 @@ export function HeroInvitation({ revealed }: HeroInvitationProps) {
             <span aria-hidden="true" className="text-gold">
               ·
             </span>
-            <span>6:00 PM Onwards</span>
+            <span>5:00 PM Onwards</span>
             <span aria-hidden="true" className="text-gold">
               ·
             </span>
